@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cendres de la Cloche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Menu principal -->
+<div id="title" class="overlay title-screen" hidden>
+  <section class="title-view" data-view="main">
+    <h1 class="logo"><span class="logo-top">Cendres</span><span class="logo-mid">de la</span><span class="logo-top">Cloche</span></h1>
+    <p class="tagline">Version démo · cinq gardiens entre vous et le ciel</p>
+    <nav class="title-menu">
+      <button type="button" id="t-continue">Continuer</button>
+      <button type="button" id="t-saves">Sauvegardes</button>
+      <button type="button" id="t-perso">Personnage</button>
+      <button type="button" id="t-keys">Touches</button>
+      <button type="button" id="t-fullscreen">Plein écran</button>
+    </nav>
+    <p class="title-slot" id="t-slot-info"></p>
+  </section>
+
+  <div class="panel tall title-view" data-view="saves" hidden>
+    <h2>Sauvegardes</h2>
+    <div class="tab-body"><div class="slot-list" id="slot-list"></div></div>
+    <div class="actions"><button type="button" data-back>Retour</button></div>
+  </div>
+
+  <div class="panel tall title-view" data-view="perso" hidden>
+    <h2 id="perso-title">Personnage</h2>
+    <p class="lead" id="perso-lead"></p>
+    <div class="tab-body"><div class="picker" data-picker></div></div>
+    <div class="actions"><button type="button" data-back>Retour</button><button type="button" class="primary" id="t-perso-go">Jouer</button></div>
+  </div>
+
+  <div class="panel tall title-view" data-view="keys" hidden>
+    <h2>Touches</h2>
+    <p class="lead">Cliquez sur une touche puis appuyez sur la nouvelle. Échap annule.</p>
+    <div class="tab-body"><div class="binds" data-keybinds></div></div>
+    <div class="actions"><button type="button" data-back>Retour</button><button type="button" data-keys-reset>Touches par défaut</button></div>
+  </div>
+</div>
+
+<!-- Touche d'aide maintenue -->
+<div id="help" class="overlay passive" hidden>
+  <div class="panel small">
+    <h2>Commandes</h2>
+    <ul class="keys" data-controls></ul>
+  </div>
+</div>
+
+<!-- Menu pause -->
+<div id="menu" class="overlay" hidden>
+  <div class="panel tall" role="dialog" aria-label="Pause">
+    <h2>Pause</h2>
+    <nav class="tabs">
+      <button type="button" data-tab="jeu" class="active">Paramètres</button>
+      <button type="button" data-tab="perso">Personnage</button>
+      <button type="button" data-tab="attaque">Attaque</button>
+      <button type="button" data-tab="stats">Statistiques</button>
+      <button type="button" data-tab="commandes">Commandes</button>
+    </nav>
+    <div class="tab-body">
+      <section data-panel="jeu">
+        <div class="grid2">
+          <div>
+            <h3>Partie</h3>
+            <label class="row">
+              <span class="lbl">Difficulté</span>
+              <select data-set="difficulty">
+                <option value="facile">Facile — dégâts subis −40 %</option>
+                <option value="normal">Normal</option>
+                <option value="difficile">Difficile — dégâts subis +40 %</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" data-set="telegraphs">Zones d'attaque du boss au sol</label>
+            <label class="check"><input type="checkbox" data-set="damageNumbers">Chiffres de dégâts</label>
+            <label class="check"><input type="checkbox" data-set="autoAim">Visée assistée des attaques</label>
+            <label class="check"><input type="checkbox" data-set="hitboxes">Afficher les hitboxes</label>
+            <div class="actions left"><button type="button" id="btn-defaults">Paramètres par défaut</button></div>
+          </div>
+          <div>
+            <h3>Caractéristiques</h3>
+            <dl class="stats" id="char-stats"></dl>
+            <p class="note left">Améliorables à l'autel violet (marchand) de chaque lobby.</p>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="perso" hidden>
+        <div class="picker" data-picker></div>
+      </section>
+
+      <section data-panel="attaque" hidden>
+        <div class="grid2">
+          <div>
+            <h3>Traînée de l'arme</h3>
+            <div class="row2">
+              <label class="row"><span class="lbl">Style</span>
+                <select data-set="trailStyle">
+                  <option value="croissant">Croissant</option>
+                  <option value="arc">Arc simple</option>
+                  <option value="eclats">Éclats</option>
+                </select></label>
+              <label class="row"><span class="lbl">Couleur</span><input type="color" data-set="trailColor"></label>
+            </div>
+            <h3>Arme équipée</h3>
+            <dl class="stats" id="weapon-stats"></dl>
+            <p class="note left">Changez d'arme dans l'onglet Personnage.</p>
+          </div>
+          <div class="preview-col">
+            <canvas class="atk-preview" data-preview="attack"></canvas>
+            <p class="note">Aperçu en boucle : coup léger puis coup lourd. Testez aussi sur le mannequin du lobby.</p>
+            <div class="actions"><button type="button" id="btn-atk-reset">Traînée par défaut</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-panel="stats" hidden>
+        <div class="big-stats" id="play-stats"></div>
+      </section>
+
+      <section data-panel="commandes" hidden>
+        <div class="binds" data-keybinds></div>
+        <div class="actions left"><button type="button" data-keys-reset>Touches par défaut</button></div>
+      </section>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btn-resume" type="button">Reprendre</button>
+      <button id="btn-lobby" type="button">Retourner au lobby</button>
+      <button id="btn-restart" type="button">Recommencer le combat</button>
+      <button id="btn-fullscreen" type="button">Plein écran</button>
+      <button id="btn-title" type="button">Menu principal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Marchand -->
+<div id="shop" class="overlay" hidden>
+  <div class="panel medium tall-ish">
+    <h2>Autel des cendres</h2>
+    <p class="lead">« Rapporte-moi des cendres, et je forgerai ta force. »</p>
+    <p class="balance">◆ <strong id="shop-ashes">0</strong> cendres</p>
+    <div class="tab-body">
+      <h3>Caractéristiques</h3>
+      <div class="shop-grid" id="shop-upgrades"></div>
+      <h3>Armes</h3>
+      <div class="shop-grid" id="shop-weapons"></div>
+    </div>
+    <div class="actions"><button class="primary" id="btn-shop-close" type="button">Partir</button></div>
+  </div>
+</div>
+
+<!-- Téléporteur -->
+<div id="teleport" class="overlay" hidden>
+  <div class="panel narrow tall-ish">
+    <h2>Téléporteur</h2>
+    <p class="lead">Rejoignez un lieu déjà découvert. On monte vers le ciel.</p>
+    <div class="tab-body"><div class="tp-list" id="tp-list"></div></div>
+    <div class="actions"><button class="primary" id="btn-tp-close" type="button">Fermer</button></div>
+  </div>
+</div>
+
+<!-- Récompenses après un nouveau boss -->
+<div id="rewards" class="overlay" hidden>
+  <div class="panel narrow">
+    <h2>Victoire</h2>
+    <p class="lead" id="rewards-boss"></p>
+    <ul class="reward-list" id="rewards-list"></ul>
+    <div class="actions"><button class="primary" id="btn-rewards" type="button">Continuer</button></div>
+  </div>
+</div>
+
+<!-- Ordre important : chaque fichier utilise ceux d'avant -->
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/player.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/world.js"></script>
+<script src="js/draw-world.js"></script>
+<script src="js/draw-actors.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
