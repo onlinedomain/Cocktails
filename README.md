@@ -54,6 +54,7 @@ Puis va sur http://localhost:8000. Ouvrir directement `index.html` en double-cli
 ## Fichiers
 
 - `index.html` : la page.
+- `sw.js` : service worker. Il charge toujours la dernière version du site (le cache ne sert que hors connexion), et l'appli se recharge seule quand une nouvelle version est publiée.
 - `css/` : styles de l'interface (`style.css`), des cartes (`card.css`) et des polices (`fonts.css`).
 - `js/data.js` : palettes, modèles, effets et jets au hasard. C'est le bon endroit pour ajouter une palette ou des effets.
 - `js/card.js` : dessin des cartes et de l'illustration.
