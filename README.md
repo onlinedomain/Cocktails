@@ -38,11 +38,12 @@ Puis va sur http://localhost:8000. Ouvrir directement `index.html` en double-cli
 
 ## Sur téléphone
 
+- La barre en bas de l'écran donne accès à « Mes cartes », à la « Planche d'impression » et à « Télécharger » (sauvegarde et import de tes cartes).
 - L'aperçu reste épinglé en haut de l'écran pendant que tu modifies la carte. Le bouton « Agrandir » l'affiche en grand avec les boutons d'export et de planche, et « Réduire et épingler » le remet en haut.
 - Pour placer une photo : glisse-la avec un doigt, pince pour zoomer.
 - Sur iPhone, les PNG et PDF s'ouvrent dans un aperçu : touche le bouton de partage pour les enregistrer dans Fichiers ou Photos.
 - Tu peux ajouter le site à ton écran d'accueil (Partager › Sur l'écran d'accueil sur iPhone, menu › Ajouter à l'écran d'accueil sur Android) : il s'ouvre alors comme une application.
-- Les cartes sont enregistrées dans le navigateur de chaque appareil. Pour passer du téléphone à l'ordinateur, utilise Sauvegarde › Exporter puis Importer.
+- Les cartes sont enregistrées dans le navigateur de chaque appareil. Pour passer du téléphone à l'ordinateur, utilise Télécharger › Exporter puis Importer.
 
 ## Conseils d'impression
 

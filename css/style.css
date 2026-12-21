@@ -160,3 +160,25 @@ dialog{overflow:auto;overscroll-behavior:contain}
 }
 .topbar{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
 @media (max-width:760px){.preview-pane.compact{padding-top:calc(8px + env(safe-area-inset-top))}}
+
+/* ---------- Barre de navigation en bas ---------- */
+.top-actions{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-wrap:nowrap;justify-content:center;gap:0;
+  background:#2A140C;border-top:1px solid rgba(247,231,204,.18);box-shadow:0 -4px 16px rgba(0,0,0,.22);
+  padding:4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+}
+.topbar .top-actions .btn.ghost{
+  flex:1 1 0;max-width:220px;flex-direction:column;gap:3px;min-height:56px;padding:6px 4px;border:0;border-radius:10px;
+  font-size:12.5px;line-height:1.15;text-align:center;position:relative
+}
+.nav-ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top-actions .pill{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;padding:0 5px;font-size:11px;line-height:17px}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.preview-pane{top:62px}
+.topbar{justify-content:center}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom)) !important}
+.fab{bottom:calc(80px + env(safe-area-inset-bottom)) !important}
+@media (max-width:760px){
+  .topbar .top-actions .btn.ghost{min-height:54px;font-size:12px;padding:6px 2px}
+  .nav-long{display:none}
+}
