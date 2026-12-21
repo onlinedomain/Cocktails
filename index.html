@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2A140C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Atelier des Potions · cartes à cocktails</title>
+<meta name="description" content="Crée, personnalise et imprime des cartes de cocktails façon potions de jeu de rôle.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/card.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="22" height="28" viewBox="0 0 24 32" aria-hidden="true"><path d="M9 2h6v8l6 12a5 5 0 0 1-4.5 8h-9A5 5 0 0 1 3 22L9 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5.5 20h13l1.2 2.6A3 3 0 0 1 17 27H7a3 3 0 0 1-2.7-4.4z" fill="currentColor"/></svg>
+    <span>Atelier des Potions</span>
+  </div>
+  <nav class="top-actions">
+    <button type="button" class="btn ghost" id="btn-library">Mes cartes <span class="pill" id="count-cards">0</span></button>
+    <button type="button" class="btn ghost" id="btn-sheet">Planche d'impression <span class="pill" id="count-sheet">0</span></button>
+    <button type="button" class="btn ghost" id="btn-backup">Sauvegarde</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="preview-pane" aria-label="Aperçu de la carte">
+    <div class="pane-top">
+    <div class="tabs" role="tablist" aria-label="Face affichée">
+      <button type="button" role="tab" data-view="both" aria-selected="true">Les deux</button>
+      <button type="button" role="tab" data-view="recto" aria-selected="false">Recto</button>
+      <button type="button" role="tab" data-view="verso" aria-selected="false">Verso</button>
+    </div>
+    <button type="button" class="btn small only-mobile" id="btn-compact" aria-pressed="false">Agrandir</button>
+    </div>
+    <div class="preview-wrap"><div id="preview" class="preview"></div></div>
+    <p class="hint" id="crop-hint" hidden>Glisse la photo pour la déplacer · molette ou pincement pour zoomer</p>
+    <div class="preview-actions">
+      <button type="button" class="btn primary" id="btn-add-sheet">Ajouter à la planche</button>
+      <div class="menu">
+        <button type="button" class="btn" id="btn-export" aria-haspopup="true" aria-expanded="false">Exporter cette carte</button>
+        <div class="menu-list" id="menu-export" hidden>
+          <button type="button" data-export="png-recto">PNG · recto</button>
+          <button type="button" data-export="png-verso">PNG · verso</button>
+          <button type="button" data-export="png-both">PNG · recto + verso côte à côte</button>
+          <button type="button" data-export="pdf-card">PDF A4 · cette carte (recto puis verso)</button>
+        </div>
+      </div>
+    </div>
+    <p class="size-note">Format réel : 10 × 12 cm · export en 300 dpi</p>
+  </section>
+
+  <section class="controls" aria-label="Réglages de la carte">
+
+    <details open>
+      <summary>Textes du recto</summary>
+      <div class="grid2">
+        <label class="field">Rareté
+          <input type="text" data-bind="rarete" list="rarities" maxlength="40">
+        </label>
+        <label class="field">Mention en haut à gauche
+          <input type="text" data-bind="typeLabel" maxlength="50">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" data-bind="design.rarityColor"> Couleur du badge selon la rareté (commune grise, peu commune verte, rare bleue…)</label>
+      <label class="field">Nom
+        <input type="text" data-bind="nom" maxlength="60">
+      </label>
+      <label class="field">Description <span class="meta" id="desc-meta"></span>
+        <input type="text" data-bind="description" maxlength="80">
+      </label>
+      <label class="field">Effet
+        <textarea data-bind="effet" rows="3" maxlength="320"></textarea>
+      </label>
+      <div class="row-actions"><button type="button" class="btn small" data-random="effet">Effet au hasard</button></div>
+      <label class="check"><input type="checkbox" data-bind="sansAlcool"> Afficher le badge « Sans alcool »</label>
+    </details>
+
+    <details open>
+      <summary>Ingrédients</summary>
+      <p class="hint">L'icône du doseur montre le côté à utiliser : le grand cône en haut, le petit en bas.</p>
+      <div id="ingredients" class="list"></div>
+      <button type="button" class="btn small" id="add-ingredient">+ Ajouter un ingrédient</button>
+    </details>
+
+    <details>
+      <summary>Préparation &amp; jet de sauvegarde</summary>
+      <div id="steps" class="list"></div>
+      <button type="button" class="btn small" id="add-step">+ Ajouter une étape</button>
+      <label class="field">Jet de sauvegarde
+        <textarea data-bind="jet" rows="2" maxlength="200"></textarea>
+      </label>
+      <div class="row-actions"><button type="button" class="btn small" data-random="jet">Jet au hasard</button></div>
+    </details>
+
+    <details>
+      <summary>Image</summary>
+      <div class="seg" role="radiogroup" aria-label="Type d'image">
+        <label><input type="radio" name="artmode" value="illustration" data-bind="art.mode"> Illustration</label>
+        <label><input type="radio" name="artmode" value="image" data-bind="art.mode"> Ma photo</label>
+      </div>
+      <div data-show="art.mode=illustration">
+        <div class="grid2">
+          <label class="field">Récipient
+            <select data-bind="art.vessel">
+              <option value="ronde">Fiole ronde</option>
+              <option value="conique">Fiole conique</option>
+              <option value="tube">Fiole tube</option>
+              <option value="bouteille">Bouteille</option>
+            </select>
+          </label>
+          <label class="field">Décor
+            <select data-bind="art.scene">
+              <option value="taverne">Comptoir de taverne</option>
+              <option value="cave">Cave de pierre</option>
+              <option value="cercle">Cercle magique</option>
+              <option value="uni">Fond uni</option>
+            </select>
+          </label>
+        </div>
+        <div class="colors">
+          <label>Haut du liquide <input type="color" data-bind="art.liquid.0"></label>
+          <label>Milieu <input type="color" data-bind="art.liquid.1"></label>
+          <label>Fond <input type="color" data-bind="art.liquid.2"></label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-bind="art.ice"> Glaçons</label>
+          <label class="check"><input type="checkbox" data-bind="art.bubbles"> Bulles</label>
+          <label class="check"><input type="checkbox" data-bind="art.candle"> Bougie</label>
+          <label class="check"><input type="checkbox" data-bind="art.sparkles"> Étincelles</label>
+        </div>
+        <div class="colors">
+          <label class="check"><input type="checkbox" data-bind="art.flower"> Fleur <input type="color" data-bind="art.flowerColor"></label>
+          <label class="check"><input type="checkbox" data-bind="art.slice"> Tranche de fruit <input type="color" data-bind="art.sliceColor"></label>
+        </div>
+      </div>
+      <div data-show="art.mode=image">
+        <div class="row-actions">
+          <label class="btn small file-btn">Importer une photo<input type="file" accept="image/*" id="image-input"></label>
+          <button type="button" class="btn small" id="img-remove">Retirer</button>
+        </div>
+        <p class="hint" id="img-status">Aucune photo pour cette carte.</p>
+        <div class="grid2">
+          <label class="field">Zoom <span class="meta" id="zoom-val"></span>
+            <input type="range" min="0.2" max="5" step="0.01" data-bind="art.scale" data-num>
+          </label>
+          <label class="field">Rotation <span class="meta" id="rot-val"></span>
+            <input type="range" min="-180" max="180" step="1" data-bind="art.rot" data-num>
+          </label>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn small" id="img-fill">Remplir le cadre</button>
+          <button type="button" class="btn small" id="img-fit">Image entière</button>
+          <button type="button" class="btn small" id="img-center">Recentrer</button>
+          <button type="button" class="btn small" id="img-flip">Miroir</button>
+        </div>
+        <label class="field">Filtre
+          <select data-bind="art.filter">
+            <option value="none">Aucun</option>
+            <option value="sepia">Sépia ancien</option>
+            <option value="warm">Chaud</option>
+            <option value="mono">Noir et blanc</option>
+            <option value="dramatic">Contrasté</option>
+          </select>
+        </label>
+        <label class="field">Luminosité
+          <input type="range" min="0.5" max="1.5" step="0.01" data-bind="art.brightness" data-num>
+        </label>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Design</summary>
+      <p class="label">Modèle</p>
+      <div class="layouts" id="layouts"></div>
+      <p class="label">Palette</p>
+      <div class="palettes" id="palettes"></div>
+      <div class="colors" id="custom-colors"></div>
+      <div class="grid2">
+        <label class="field">Police des titres
+          <select data-bind="design.titleFont">
+            <option value="Cinzel">Cinzel (gravé)</option>
+            <option value="Uncial Antiqua">Uncial Antiqua (celtique)</option>
+            <option value="MedievalSharp">MedievalSharp (médiéval)</option>
+            <option value="IM Fell English">IM Fell (imprimerie ancienne)</option>
+            <option value="Pirata One">Pirata One (gothique)</option>
+            <option value="EB Garamond">EB Garamond (classique)</option>
+          </select>
+        </label>
+        <label class="field">Police des textes
+          <select data-bind="design.bodyFont">
+            <option value="Crimson Text">Crimson Text</option>
+            <option value="EB Garamond">EB Garamond</option>
+            <option value="IM Fell English">IM Fell</option>
+            <option value="Inter">Inter (moderne)</option>
+          </select>
+        </label>
+        <label class="field">Taille du nom
+          <input type="range" min="0.7" max="1.3" step="0.01" data-bind="design.titleScale" data-num>
+        </label>
+        <label class="field">Taille des textes
+          <input type="range" min="0.8" max="1.25" step="0.01" data-bind="design.textScale" data-num>
+        </label>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-bind="design.corners"> Ornements dans les coins</label>
+        <label class="check"><input type="checkbox" data-bind="design.wood"> Grain de bois sur le cadre</label>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn small" id="apply-all">Appliquer ce design à toutes mes cartes</button>
+        <button type="button" class="btn small" id="set-default">Utiliser pour les nouvelles cartes</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>Intitulés du verso</summary>
+      <div class="grid2">
+        <label class="field">En-tête<input type="text" data-bind="labels.verso" maxlength="40"></label>
+        <label class="field">Ingrédients<input type="text" data-bind="labels.ingredients" maxlength="30"></label>
+        <label class="field">Préparation<input type="text" data-bind="labels.steps" maxlength="30"></label>
+        <label class="field">Jet de sauvegarde<input type="text" data-bind="labels.jet" maxlength="30"></label>
+        <label class="field">Effet (recto)<input type="text" data-bind="labels.effet" maxlength="30"></label>
+        <label class="field">Mot pour « compléter »<input type="text" data-bind="labels.completer" maxlength="20"></label>
+      </div>
+    </details>
+
+  </section>
+</main>
+
+<datalist id="rarities">
+  <option value="Commune"></option><option value="Peu commune"></option><option value="Rare"></option>
+  <option value="Très rare"></option><option value="Légendaire"></option><option value="Artefact"></option>
+</datalist>
+
+<dialog id="dlg-library" aria-labelledby="lib-title">
+  <div class="dlg-head"><h2 id="lib-title">Mes cartes</h2><button type="button" class="btn ghost" data-close>Fermer</button></div>
+  <div class="row-actions">
+    <button type="button" class="btn primary" id="new-card">+ Nouvelle carte</button>
+    <button type="button" class="btn" id="dup-card">Dupliquer la carte ouverte</button>
+  </div>
+  <input type="search" id="lib-search" placeholder="Chercher une carte…" aria-label="Chercher une carte">
+  <ul id="lib-list" class="lib-list"></ul>
+</dialog>
+
+<dialog id="dlg-sheet" aria-labelledby="sheet-title">
+  <div class="dlg-head"><h2 id="sheet-title">Planche d'impression</h2><button type="button" class="btn ghost" data-close>Fermer</button></div>
+  <p class="hint">4 cartes de 10 × 12 cm par feuille A4. Ajuste les quantités, puis génère le PDF.</p>
+  <ul id="sheet-list" class="sheet-list"></ul>
+  <p id="sheet-summary" class="summary"></p>
+  <div class="grid2">
+    <label class="field">Mode d'impression
+      <select data-pref="printMode">
+        <option value="duplex">Recto-verso</option>
+        <option value="recto">Rectos seulement</option>
+        <option value="verso">Versos seulement</option>
+        <option value="pairs">Recto et verso côte à côte</option>
+      </select>
+    </label>
+    <label class="field">Espace entre les cartes (mm)
+      <input type="number" min="0" max="8" step="1" data-pref="gap">
+    </label>
+  </div>
+  <p class="hint">En recto-verso, chaque page de rectos est suivie de ses versos placés en miroir : imprime des deux côtés en retournant sur le bord long.</p>
+  <div class="checks">
+    <label class="check"><input type="checkbox" data-pref="cutMarks"> Traits de coupe</label>
+    <label class="check"><input type="checkbox" data-pref="fillPage"> Compléter la dernière feuille avec la dernière carte</label>
+  </div>
+  <div class="row-actions">
+    <button type="button" class="btn primary" id="sheet-pdf">Générer le PDF</button>
+    <button type="button" class="btn" id="sheet-add-all">Ajouter toutes mes cartes</button>
+    <button type="button" class="btn" id="sheet-clear">Vider la planche</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-backup" aria-labelledby="bk-title">
+  <div class="dlg-head"><h2 id="bk-title">Sauvegarde</h2><button type="button" class="btn ghost" data-close>Fermer</button></div>
+  <p class="hint">Tes cartes sont enregistrées automatiquement dans ce navigateur. Pour les garder ailleurs (autre appareil, autre navigateur), exporte un fichier de sauvegarde.</p>
+  <div class="row-actions">
+    <button type="button" class="btn primary" id="bk-export">Exporter mes cartes (.json)</button>
+    <label class="btn file-btn">Importer une sauvegarde<input type="file" accept="application/json,.json" id="bk-import"></label>
+  </div>
+  <label class="check"><input type="checkbox" id="bk-replace"> Remplacer mes cartes actuelles (sinon, les cartes importées s'ajoutent)</label>
+  <hr>
+  <button type="button" class="btn danger" id="bk-reset">Tout effacer et repartir de zéro</button>
+</dialog>
+
+<dialog id="dlg-confirm" aria-labelledby="confirm-text">
+  <p id="confirm-text" style="font-size:16px;font-weight:600;margin:0"></p>
+  <div class="row-actions" style="justify-content:flex-end"><button type="button" class="btn" id="confirm-cancel">Annuler</button><button type="button" class="btn primary" id="confirm-ok">Confirmer</button></div>
+</dialog>
+<button type="button" class="btn primary fab" id="fab-preview">Voir l'aperçu</button>
+<div id="busy" class="busy" hidden><div class="busy-box"><div class="spinner" aria-hidden="true"></div><p id="busy-text">Préparation…</p></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="render-stage" aria-hidden="true"></div>
+
+<script src="vendor/html-to-image.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/card.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
