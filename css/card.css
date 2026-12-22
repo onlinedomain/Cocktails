@@ -31,6 +31,10 @@
 .effect .lbl{font-family:var(--tf),serif;font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 .effect .txt{font-size:calc(13px * var(--xs) * var(--fit));line-height:1.32}
 
+/* Badge « Sans alcool » : placé là où le cadre de l'image ne le coupe pas */
+.l-apothicaire .tag-sa{left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap}
+.l-tarot .tag-sa{bottom:auto;top:8px}
+
 /* Grimoire : arche */
 .l-grimoire .art{border-radius:150px 150px 7px 7px}
 
@@ -73,7 +77,10 @@
 .ings{display:flex;flex-direction:column;gap:.4em}
 .ing-row{display:flex;align-items:center;gap:.7em;padding:.38em .75em;border:1px solid var(--metal2);border-radius:5px;background:var(--panel);line-height:1.2}
 .ing-icons{display:flex;gap:.15em;flex-shrink:0}
+.ing-icons{min-width:var(--icw,auto);min-height:1.75em;align-items:center}
 .ing-icons svg{height:1.75em;width:auto;display:block}
+.ing-cl{white-space:nowrap;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.ing-cl b{display:inline-block;min-width:1.15em;text-align:right;font-weight:700}
 .ing-name{flex:1 1 auto;font-weight:600;font-size:1.06em;min-width:0}
 .ing-note{font-style:italic;font-weight:400;color:var(--muted)}
 .lead{display:none}

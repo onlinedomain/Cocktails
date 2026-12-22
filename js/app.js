@@ -52,7 +52,7 @@
     if (!Array.isArray(out.art.liquid) || out.art.liquid.length !== 3) out.art.liquid = clone(APD.DEFAULT_ART.liquid);
     out.design = Object.assign({}, APD.DEFAULT_DESIGN, c.design || {});
     out.design.colors = Object.assign({}, APD.PALETTES.braise, (c.design && c.design.colors) || {});
-    out.ingredients = Array.isArray(c.ingredients) ? c.ingredients.map((i) => Object.assign({ nom: "", note: "", dose: "grand", qte: 1, texte: "" }, i)) : base.ingredients;
+    out.ingredients = Array.isArray(c.ingredients) ? c.ingredients.map((i) => Object.assign({ nom: "", note: "", dose: "grand", qte: 1, texte: "", cl: "" }, i)) : base.ingredients;
     out.etapes = Array.isArray(c.etapes) ? c.etapes.map(String) : base.etapes;
     out.id = c.id || uid();
     return out;
@@ -261,7 +261,7 @@
   }
 
   /* Ingrédients */
-  const DOSES = [["grand", "Grand côté"], ["petit", "Petit côté"], ["completer", "Compléter"], ["trait", "Trait / goutte"], ["piece", "Garniture"], ["libre", "Texte libre"]];
+  const DOSES = [["grand", "Grand côté"], ["petit", "Petit côté"], ["completer", "Compléter"], ["trait", "Trait / goutte"], ["piece", "Garniture"], ["libre", "Texte libre"], ["cl", "Dose (cl)"]];
   function renderIngredients() {
     const card = cur(), box = $("#ingredients");
     box.innerHTML = card.ingredients.map((i, k) => `
@@ -269,7 +269,9 @@
         <input type="text" data-ing="nom" value="${CardRender.esc(i.nom)}" placeholder="Ingrédient (ex : Eau-de-feu)" aria-label="Ingrédient ${k + 1}">
         <input type="text" data-ing="note" value="${CardRender.esc(i.note)}" placeholder="Précision (ex : vodka)" aria-label="Précision ${k + 1}">
         <select data-ing="dose" aria-label="Dose ${k + 1}">${DOSES.map(([v, l]) => `<option value="${v}"${i.dose === v ? " selected" : ""}>${l}</option>`).join("")}</select>
-        <select data-ing="qte" aria-label="Nombre de doses ${k + 1}"${i.dose === "completer" || i.dose === "libre" ? " disabled" : ""}>${[1, 2, 3, 4].map((n) => `<option value="${n}"${Number(i.qte) === n ? " selected" : ""}>× ${n}</option>`).join("")}</select>
+        ${i.dose === "cl"
+          ? `<label class="cl-in"><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-ing="cl" value="${CardRender.esc(i.cl)}" placeholder="0" aria-label="Dose en centilitres ${k + 1}"><span>cl</span></label>`
+          : `<select data-ing="qte" aria-label="Nombre de doses ${k + 1}"${i.dose === "completer" || i.dose === "libre" ? " disabled" : ""}>${[1, 2, 3, 4].map((n) => `<option value="${n}"${Number(i.qte) === n ? " selected" : ""}>× ${n}</option>`).join("")}</select>`}
         <div class="mini"><button type="button" data-act="up" aria-label="Monter">↑</button><button type="button" data-act="down" aria-label="Descendre">↓</button><button type="button" data-act="del" aria-label="Supprimer">✕</button></div>
         ${i.dose === "libre" ? `<input class="libre" type="text" data-ing="texte" value="${CardRender.esc(i.texte)}" placeholder="Quantité écrite à droite (ex : 2 feuilles)" aria-label="Texte libre ${k + 1}">` : ""}
       </div>`).join("");
@@ -280,7 +282,8 @@
       const row = e.target.closest(".ing"); if (!row || !e.target.dataset.ing) return;
       const i = cur().ingredients[Number(row.dataset.k)];
       const f = e.target.dataset.ing;
-      i[f] = f === "qte" ? Number(e.target.value) : e.target.value;
+      if (f === "cl") { const v = e.target.value.replace(/\D/g, "").slice(0, 2); if (v !== e.target.value) e.target.value = v; i.cl = v; }
+      else i[f] = f === "qte" ? Number(e.target.value) : e.target.value;
       if (f === "dose") renderIngredients();
       queueRender(); save();
     });
@@ -289,7 +292,7 @@
       const k = Number(b.closest(".ing").dataset.k), list = cur().ingredients;
       move(list, k, b.dataset.act); renderIngredients(); queueRender(); save();
     });
-    $("#add-ingredient").addEventListener("click", () => { cur().ingredients.push({ nom: "", note: "", dose: "grand", qte: 1, texte: "" }); renderIngredients(); queueRender(); save(); const last = $$("#ingredients .ing input")[$$("#ingredients .ing").length * 2 - 2]; last && last.focus(); });
+    $("#add-ingredient").addEventListener("click", () => { cur().ingredients.push({ nom: "", note: "", dose: "grand", qte: 1, texte: "", cl: "" }); renderIngredients(); queueRender(); save(); const last = $$("#ingredients .ing input")[$$("#ingredients .ing").length * 2 - 2]; last && last.focus(); });
   }
   function move(list, k, act) {
     if (act === "del") list.splice(k, 1);
@@ -437,7 +440,7 @@
     return migrateCard({
       id: uid(), rarete: "Commune", typeLabel: base.typeLabel, nom: "Nouvelle potion", description: "Breuvage mystérieux",
       effet: APD.EFFETS[Math.floor(Math.random() * APD.EFFETS.length)], jet: APD.JETS[0], sansAlcool: false,
-      ingredients: [{ nom: "", note: "", dose: "grand", qte: 1, texte: "" }], etapes: [""],
+      ingredients: [{ nom: "", note: "", dose: "grand", qte: 1, texte: "", cl: "" }], etapes: [""],
       labels: clone(cur().labels), art: clone(APD.DEFAULT_ART), design
     });
   }

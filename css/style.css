@@ -77,8 +77,10 @@ input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--line);
 .menu-list button:hover{background:var(--bg)}
 
 .list{display:flex;flex-direction:column;gap:8px}
-.ing{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr) 64px auto;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#FFFCF8}
+.ing{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr) 76px auto;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#FFFCF8}
 .ing .libre{grid-column:1 / -2}
+.cl-in{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--soft)}
+.list .cl-in input{min-width:0;text-align:right;padding:9px 6px}
 .step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:start}
 .step .num{padding-top:10px;font-weight:700;color:var(--soft);text-align:right}
 .mini{display:flex;gap:2px}

@@ -27,7 +27,7 @@ Puis va sur http://localhost:8000. Ouvrir directement `index.html` en double-cli
 
 - Aperçu en direct du recto et du verso, au format réel 10 × 12 cm.
 - Champs : rareté, nom, description (toujours sur une ligne, la police se réduit si besoin), effet, jet de sauvegarde, mention en haut, badge « Sans alcool ».
-- Ingrédients avec icône de doseur (grand côté, petit côté, × 1 à 4, compléter, trait, garniture, texte libre) et étapes de préparation, réordonnables.
+- Ingrédients avec icône de doseur (grand côté, petit côté, × 1 à 4, compléter, trait, garniture, texte libre) ou dose écrite en cl (jusqu'à 99 cl) et étapes de préparation, réordonnables.
 - Quatre modèles (Grimoire, Apothicaire, Tarot, Épuré), huit palettes et toutes les couleurs modifiables, six polices de titre, tailles réglables, ornements, grain de bois.
 - Illustration de potion générée : quatre récipients, quatre décors, couleurs du liquide, glaçons, bulles, bougie, fleur, tranche de fruit.
 - Photo personnelle : import (bouton, glisser-déposer ou coller), déplacement à la souris ou au doigt, zoom à la molette ou en pinçant, rotation, miroir, filtres, luminosité.

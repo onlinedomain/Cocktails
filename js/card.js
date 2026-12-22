@@ -180,9 +180,15 @@ window.CardRender = (function () {
 
   function versoHTML(card, c) {
     const L = card.labels || APD.DEFAULT_LABELS;
-    const ings = (card.ingredients || []).filter((i) => (i.nom || "").trim() || i.dose === "libre").map((i) => {
-      const n = Math.max(1, Math.min(4, Number(i.qte) || 1));
-      const icons = i.dose === "completer" || i.dose === "libre" ? doseIcon(i.dose, c) : Array.from({ length: n }, () => doseIcon(i.dose, c)).join("");
+    const rows = (card.ingredients || []).filter((i) => (i.nom || "").trim() || i.dose === "libre");
+    const nIcons = (i) => (i.dose === "completer" || i.dose === "libre" || i.dose === "cl") ? 1 : Math.max(1, Math.min(4, Number(i.qte) || 1));
+    // Colonne de gauche de largeur fixe : les noms des ingrédients restent alignés d'une ligne à l'autre.
+    // Icône : 1.05em de large, écart 0.15em ; « 00 cl » : 2.7em.
+    const colW = rows.reduce((w, i) => Math.max(w, i.dose === "cl" ? 2.7 : nIcons(i) * 1.05 + (nIcons(i) - 1) * 0.15), 1.05);
+    const ings = rows.map((i) => {
+      const n = nIcons(i);
+      const icons = i.dose === "cl" ? `<span class="ing-cl"><b>${esc(String(i.cl ?? "").replace(/\D/g, "").slice(0, 2))}</b> cl</span>`
+        : i.dose === "completer" || i.dose === "libre" ? doseIcon(i.dose, c) : Array.from({ length: n }, () => doseIcon(i.dose, c)).join("");
       const right = i.dose === "completer" ? `<span class="ing-dose">${esc(L.completer)}</span>` : (i.dose === "libre" && i.texte) ? `<span class="ing-dose">${esc(i.texte)}</span>` : "";
       const note = i.note ? ` <span class="ing-note">(${esc(i.note)})</span>` : "";
       return `<div class="ing-row"><span class="ing-icons">${icons}</span><span class="ing-name">${esc(i.nom)}${note}</span><span class="lead"></span>${right}</div>`;
@@ -190,7 +196,7 @@ window.CardRender = (function () {
     const steps = (card.etapes || []).filter((s) => s.trim()).map((s, k) => `<li><span class="n">${ROMAN[k] || k + 1}</span><span>${esc(s)}</span></li>`).join("");
     return `<div class="v-head"><div class="v-kicker">${esc(L.verso)}</div><h2 class="v-name">${esc(card.nom)}</h2></div>
       <div class="v-body">
-        ${ings ? `<section class="v-sec"><h3>${esc(L.ingredients)}</h3><div class="ings">${ings}</div></section>` : ""}
+        ${ings ? `<section class="v-sec"><h3>${esc(L.ingredients)}</h3><div class="ings" style="--icw:${colW.toFixed(2)}em">${ings}</div></section>` : ""}
         ${steps ? `<section class="v-sec"><h3>${esc(L.steps)}</h3><ol class="steps">${steps}</ol></section>` : ""}
       </div>
       ${card.jet ? `<div class="v-foot"><b>${esc(L.jet)}</b>${esc(card.jet)}</div>` : ""}`;
