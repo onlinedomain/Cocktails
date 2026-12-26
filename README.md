@@ -31,7 +31,7 @@ Puis va sur http://localhost:8000. Ouvrir directement `index.html` en double-cli
 - Quatre modèles (Grimoire, Apothicaire, Tarot, Épuré), huit palettes et toutes les couleurs modifiables, six polices de titre, tailles réglables, ornements, grain de bois.
 - Illustration de potion générée : quatre récipients, quatre décors, couleurs du liquide, glaçons, bulles, bougie, fleur, tranche de fruit.
 - Photo personnelle : import (bouton, glisser-déposer ou coller), déplacement à la souris ou au doigt, zoom à la molette ou en pinçant, rotation, miroir, filtres, luminosité.
-- Bibliothèque de cartes : créer, dupliquer, chercher, supprimer.
+- Bibliothèque de cartes : créer, dupliquer, chercher, supprimer, et ranger les cartes dans l'ordre voulu (glisser avec la poignée ou flèches ↑ ↓).
 - Planche d'impression : choisir les cartes et leurs quantités, puis générer un PDF A4 avec 4 cartes par feuille. Modes recto-verso (versos en miroir pour l'impression recto-verso bord long), rectos seuls, versos seuls, ou recto et verso côte à côte. Traits de coupe et espacement réglables.
 - Exports : PNG 300 dpi du recto, du verso ou des deux côte à côte, et PDF A4 d'une seule carte.
 - Sauvegarde automatique dans le navigateur (photos comprises), export et import d'un fichier de sauvegarde `.json` pour changer d'appareil.

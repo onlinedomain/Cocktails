@@ -448,11 +448,17 @@
   function renderLibrary() {
     const q = ($("#lib-search").value || "").toLowerCase();
     const list = state.cards.filter((c) => !q || (c.nom + " " + c.rarete + " " + c.description).toLowerCase().includes(q));
-    $("#lib-list").innerHTML = list.length ? list.map((c) => {
+    const canMove = !q && state.cards.length > 1;
+    $("#lib-hint").hidden = !(q && state.cards.length > 1);
+    $("#lib-list").innerHTML = list.length ? list.map((c, k) => {
       const col = CardRender.colorsOf(c);
-      return `<li class="${c.id === state.currentId ? "current" : ""}" data-id="${c.id}">
+      const mv = canMove ? `<div class="lib-move">
+          <span class="handle" title="Glisser pour déplacer" aria-hidden="true"><svg viewBox="0 0 12 20" width="12" height="20"><g fill="currentColor"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></g></svg></span>
+          <span class="mini"><button type="button" data-lib="up" aria-label="Monter « ${CardRender.esc(c.nom)} »"${k === 0 ? " disabled" : ""}>↑</button><button type="button" data-lib="down" aria-label="Descendre « ${CardRender.esc(c.nom)} »"${k === list.length - 1 ? " disabled" : ""}>↓</button></span>
+        </div>` : "";
+      return `<li class="${c.id === state.currentId ? "current" : ""}" data-id="${c.id}">${mv}
         <span class="thumb" style="background:${col.paper};border-color:${col.frame}"><svg width="14" height="18" viewBox="0 0 24 32" aria-hidden="true"><path d="M9 2h6v8l6 12a5 5 0 0 1-4.5 8h-9A5 5 0 0 1 3 22L9 10z" fill="${c.art.liquid[1]}" stroke="${col.accent}" stroke-width="2"/></svg></span>
-        <span class="info"><b>${CardRender.esc(c.nom || "Sans nom")}</b><small>${CardRender.esc(c.rarete)} · ${CardRender.esc((APD.LAYOUTS.find((l) => l.id === c.design.layout) || {}).name || "")}</small></span>
+        <span class="info"><b>${CardRender.esc(c.nom || "Sans nom")}</b><small>${CardRender.esc(c.rarete)} · ${CardRender.esc((APD.LAYOUTS.find((l) => l.id === c.design.layout) || {}).name || "")}</small></span><span class="lib-break" aria-hidden="true"></span>
         <button type="button" class="btn small" data-lib="open">Ouvrir</button>
         <button type="button" class="btn small" data-lib="sheet">+ Planche</button>
         <button type="button" class="btn small" data-lib="dup">Dupliquer</button>
@@ -473,6 +479,15 @@
     $("#lib-list").addEventListener("click", async (e) => {
       const b = e.target.closest("[data-lib]"); if (!b) return;
       const id = b.closest("li").dataset.id, act = b.dataset.lib;
+      if (act === "up" || act === "down") {
+        const k = state.cards.findIndex((x) => x.id === id);
+        move(state.cards, k, act); save(); renderLibrary();
+        const nb = $(`#lib-list li[data-id="${id}"] [data-lib="${act}"]`);
+        const other = $(`#lib-list li[data-id="${id}"] [data-lib="${act === "up" ? "down" : "up"}"]`);
+        const f = nb && !nb.disabled ? nb : other;
+        if (f) f.focus();
+        return;
+      }
       if (act === "open") { openCard(id); $("#dlg-library").close(); }
       if (act === "sheet") { addToSheet(id); renderLibrary(); }
       if (act === "dup") { duplicate(id); save(); renderLibrary(); updateMeta(); }
@@ -487,6 +502,59 @@
         renderLibrary();
       }
     });
+  }
+
+  /* Glisser-déposer des cartes dans « Mes cartes » (souris ou doigt, avec la poignée) */
+  function bindLibraryDrag() {
+    const list = $("#lib-list"), dlg = $("#dlg-library");
+    let drag = null;
+    list.addEventListener("pointerdown", (e) => {
+      const h = e.target.closest(".handle"); if (!h || e.button > 0) return;
+      e.preventDefault();
+      const li = h.closest("li");
+      h.setPointerCapture(e.pointerId);
+      drag = { li, y0: e.clientY, s0: dlg.scrollTop, top0: li.offsetTop, raf: 0, lastY: e.clientY };
+      li.classList.add("dragging");
+    });
+    const place = () => {
+      if (!drag) return;
+      const li = drag.li;
+      const dy = drag.lastY - drag.y0 + (dlg.scrollTop - drag.s0);
+      const mid = drag.top0 + dy + li.offsetHeight / 2;
+      const others = $$("li[data-id]", list).filter((x) => x !== li);
+      const before = others.find((x) => mid < x.offsetTop + x.offsetHeight / 2);
+      if (before) { if (li.nextElementSibling !== before) list.insertBefore(li, before); }
+      else if (list.lastElementChild !== li) list.appendChild(li);
+      li.style.transform = `translateY(${drag.top0 + dy - li.offsetTop}px)`;
+    };
+    const autoScroll = () => {
+      if (!drag) return;
+      const r = dlg.getBoundingClientRect(), edge = 60;
+      let v = 0;
+      if (drag.lastY < r.top + edge) v = -Math.ceil((r.top + edge - drag.lastY) / 6);
+      else if (drag.lastY > r.bottom - edge) v = Math.ceil((drag.lastY - (r.bottom - edge)) / 6);
+      if (v) { dlg.scrollTop += v; place(); }
+      drag.raf = requestAnimationFrame(autoScroll);
+    };
+    list.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      drag.lastY = e.clientY;
+      if (!drag.raf) drag.raf = requestAnimationFrame(autoScroll);
+      place();
+    });
+    const end = () => {
+      if (!drag) return;
+      cancelAnimationFrame(drag.raf);
+      const li = drag.li; drag = null;
+      li.classList.remove("dragging"); li.style.transform = "";
+      const order = $$("li[data-id]", list).map((x) => x.dataset.id);
+      const avant = state.cards.map((c) => c.id).join();
+      state.cards.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      if (state.cards.map((c) => c.id).join() !== avant) save();
+      renderLibrary();
+    };
+    list.addEventListener("pointerup", end);
+    list.addEventListener("pointercancel", end);
   }
 
   /* ---------------- Planche d'impression ---------------- */
@@ -722,7 +790,7 @@
     state = load();
     if (window.innerWidth < 760 && state.prefs.view === "both") state.prefs.view = "recto";
     bindForm(); bindIngredients(); bindSteps(); bindDesign(); bindRandom(); bindImage();
-    bindLibrary(); bindSheet(); bindExport(); bindBackup(); bindTabs(); bindDialogs();
+    bindLibrary(); bindLibraryDrag(); bindSheet(); bindExport(); bindBackup(); bindTabs(); bindDialogs();
     renderIngredients(); renderSteps(); syncForm();
     await Promise.all(state.cards.filter((c) => c.art.imageId).map((c) => getImage(c.art.imageId)));
     await renderPreview();
